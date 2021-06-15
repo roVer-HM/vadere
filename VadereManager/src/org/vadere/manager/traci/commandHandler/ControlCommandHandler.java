@@ -9,10 +9,12 @@ import org.vadere.manager.traci.TraCIVersion;
 import org.vadere.manager.traci.commandHandler.annotation.ControlHandler;
 import org.vadere.manager.traci.commandHandler.annotation.ControlHandlers;
 import org.vadere.manager.traci.commandHandler.variables.ControlVar;
+import org.vadere.manager.traci.commandHandler.variables.PersonVar;
 import org.vadere.manager.traci.commands.TraCICommand;
 import org.vadere.manager.traci.commands.control.*;
 import org.vadere.manager.traci.response.*;
 import org.vadere.simulator.control.simulation.SimThreadState;
+import org.vadere.state.scenario.Pedestrian;
 import org.vadere.util.logging.Logger;
 
 import java.lang.reflect.Method;
@@ -58,6 +60,18 @@ public class ControlCommandHandler extends CommandHandler<ControlVar> {
 
 		remoteManager.setClientCloseCommandReceived(true);
 
+		if (remoteManager.getCurrentSimThreadState().equals(SimThreadState.MAIN_LOOP)) {
+
+			logger.info("Current simulation run in main loop. Stop simulation.");
+			remoteManager.getRemoteSimulationRun().isRunSimulation(false); // is_running = false in Simulation!
+			logger.info("Wake up simulation thread.");
+			remoteManager.getRemoteSimulationRun().notifySimulationThread(); // wake up simulation thread
+			logger.info("Wait for simulation end.");
+			remoteManager.waitForSimulationEnd(); // wait for simulation thread
+			logger.info("Wait for simulation end finished.");
+		}
+
+
 		if (remoteManager.stopSimulationIfRunning())
 			cmd.getResponse().getStatusResponse().setDescription("Stop simulation waiting for client close EOF");
 		else
@@ -69,6 +83,7 @@ public class ControlCommandHandler extends CommandHandler<ControlVar> {
 		TraCIGetStateCommand cmd = (TraCIGetStateCommand) rawCmd;
 
 		remoteManager.getSubscriptions().forEach(sub -> sub.executeSubscription(remoteManager));
+
 
 		// get responses
 		TraCIGetStateResponse response = new TraCIGetStateResponse(
@@ -89,6 +104,7 @@ public class ControlCommandHandler extends CommandHandler<ControlVar> {
 		if (!remoteManager.nextStep(cmd.getTargetTime())) {
 			// Simulation finished. Wait until simulation thread finishes with post loop before
 			// telling traci client
+			// TODO: check if this is reachable
 			if (remoteManager.getCurrentSimThreadState().equals(SimThreadState.MAIN_LOOP)){
 				remoteManager.waitForSimulationEnd();
 			}
@@ -123,10 +139,14 @@ public class ControlCommandHandler extends CommandHandler<ControlVar> {
 			// Simulation finished. Wait until simulation thread finishes with post loop before
 			// telling traci client
 			if (remoteManager.getCurrentSimThreadState().equals(SimThreadState.MAIN_LOOP)){
-				remoteManager.waitForSimulationEnd();
+
+				logger.errorf("Main loop not finished.");
 			}
 			cmd.setResponse(TraCISimTimeResponse.simEndReached());
+			logger.info("Sent simEndReached command to client.");
+
 			remoteManager.notifySimulationThread();
+			logger.info("Notified simulation thread");
 		}
 
 		logger.debug("process_simStep done.");

@@ -57,7 +57,7 @@ public class ControlCommandHandler extends CommandHandler<ControlVar> {
 		TraCICloseCommand cmd = (TraCICloseCommand) rawCmd;
 
 		remoteManager.setClientCloseCommandReceived(true);
-
+		
 		if (remoteManager.getCurrentSimThreadState().equals(SimThreadState.MAIN_LOOP)) {
 
 			logger.info("Current simulation run in main loop. Stop simulation.");

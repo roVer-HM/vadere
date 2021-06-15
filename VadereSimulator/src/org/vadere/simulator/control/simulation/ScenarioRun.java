@@ -267,15 +267,12 @@ public class ScenarioRun implements Runnable {
 		return simulation != null && simulation.isRunning();
 	}
 
-	public void isRunSimulation(boolean running) {
+	public void setIsRunSimulation(boolean running) {
 		if (simulation != null) {
-			simulation.isRunSimulation(running);
+			simulation.setIsRunSimulation(running);
 		}
 	}
-
-
-
-
+	
 
 	public boolean isScenarioInSingleStepMode(){
 		return simulation != null && simulation.isSingleStepMode();

@@ -620,7 +620,7 @@ public class Simulation implements ControllerProvider{
 		return processorManager;
 	}
 
-	public void isRunSimulation(boolean running){
+	public void setIsRunSimulation(boolean running){
 		isRunSimulation = running;
 	}
 

@@ -87,7 +87,7 @@ public class TargetVersionV2_5 extends SimpleJsonTransformation {
 
                 moveRenameField(nd,DIST_FIELD_NEW,DIST_FIELD_TRG,WAITER);
                 if(nd.get("waitingBehaviour").asText().equals("NO_WAITING")){
-                    //((ObjectNode)nd.path(WAITER)).put("enabled",false);
+                    ((ObjectNode)nd.path(WAITER)).put("enabled",false);
                 }else{
                     ((ObjectNode)nd.path(WAITER)).put("enabled",true);
                 }
